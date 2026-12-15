@@ -1,0 +1,180 @@
+{
+  "username": "rizokulovv",
+  "name": "DALER",
+  "role": "Backend-focused full stack developer",
+  "tagline": "Node.js, NestJS and PostgreSQL",
+  "location": "Tashkent, Uzbekistan",
+  "avatar": {
+    "file": "avatar.jpg",
+    "crop": {
+      "x": 0.14,
+      "y": 0.065,
+      "size": 0.66
+    },
+    "removeBackground": true
+  },
+  "about": [
+    {
+      "message": "feat: building C Academy, a website to learn C, on Vercel",
+      "date": "today"
+    },
+    {
+      "message": "docs: learning Next.js, Prisma and Neon",
+      "date": "this week"
+    },
+    {
+      "message": "feat: shipped a NestJS school API with JWT and roles",
+      "date": "this year"
+    },
+    {
+      "message": "git init: wrote my first line of code",
+      "date": "{joined}"
+    }
+  ],
+  "stack": [
+    {
+      "name": "Node.js",
+      "icon": "nodedotjs"
+    },
+    {
+      "name": "JavaScript",
+      "icon": "javascript"
+    },
+    {
+      "name": "TypeScript",
+      "icon": "typescript"
+    },
+    {
+      "name": "NestJS",
+      "icon": "nestjs"
+    },
+    {
+      "name": "Fastify",
+      "icon": "fastify"
+    },
+    {
+      "name": "Express",
+      "icon": "express"
+    },
+    {
+      "name": "PostgreSQL",
+      "icon": "postgresql"
+    },
+    {
+      "name": "Prisma",
+      "icon": "prisma"
+    },
+    {
+      "name": "Redis",
+      "icon": "redis"
+    },
+    {
+      "name": "React",
+      "icon": "react"
+    },
+    {
+      "name": "Next.js",
+      "icon": "nextdotjs"
+    },
+    {
+      "name": "Python",
+      "icon": "python"
+    },
+    {
+      "name": "Git",
+      "icon": "git"
+    },
+    {
+      "name": "pnpm",
+      "icon": "pnpm"
+    },
+    {
+      "name": "Vercel",
+      "icon": "vercel"
+    },
+    {
+      "name": "Fedora",
+      "icon": "fedora"
+    }
+  ],
+  "projects": [
+    {
+      "name": "imtihon-web",
+      "url": "https://github.com/{username}/imtihon-web",
+      "description": "Movie streaming backend with 12 models across 8 modules.",
+      "language": "TypeScript",
+      "tags": [
+        "nestjs",
+        "prisma",
+        "postgresql"
+      ]
+    },
+    {
+      "name": "school-api",
+      "url": "https://github.com/{username}/school-api",
+      "description": "School management API with JWT guards, roles and Swagger docs.",
+      "language": "TypeScript",
+      "tags": [
+        "nestjs",
+        "jwt",
+        "swagger"
+      ]
+    },
+    {
+      "name": "python-darslari",
+      "url": "https://github.com/{username}/python-darslari",
+      "description": "A website with Python lessons, hosted on Vercel.",
+      "language": "JavaScript",
+      "tags": [
+        "python",
+        "lessons",
+        "vercel"
+      ]
+    },
+    {
+      "name": "NestJs-30kunlik-dars",
+      "url": "https://github.com/{username}/NestJs-30kunlik-dars",
+      "description": "A 30-day NestJS lesson site, hosted on Vercel.",
+      "language": "TypeScript",
+      "tags": [
+        "nestjs",
+        "lessons",
+        "vercel"
+      ]
+    }
+  ],
+  "links": {
+    "instagram": "https://instagram.com/YOUR-INSTAGRAM",
+    "github": "https://github.com/{username}",
+    "linkedin": "https://linkedin.com/in/YOUR-LINKEDIN",
+    "email": "mailto:rizoqulov.daler1@gmail.com"
+  },
+  "theme": {
+    "light": {
+      "card": "#FBF3EC",
+      "border": "#EAD3CC",
+      "text": "#1E0B0C",
+      "muted": "#7A5E5A",
+      "ramp": [
+        "#F1E2DD",
+        "#F7C6BF",
+        "#F08A80",
+        "#E1141A",
+        "#9A0B10"
+      ]
+    },
+    "dark": {
+      "card": "#140A0B",
+      "border": "#2E1A1C",
+      "text": "#FBF3EC",
+      "muted": "#A98F8B",
+      "ramp": [
+        "#24100F",
+        "#5A0D12",
+        "#9A1218",
+        "#E1141A",
+        "#FF5A5E"
+      ]
+    }
+  }
+}

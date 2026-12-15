@@ -1,0 +1,22 @@
+{
+  "name": "profile-cards",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Animated GitHub profile README made of contribution squares",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "fetch": "node fetch.mjs",
+    "render": "node render.mjs",
+    "preview": "node preview.mjs",
+    "build": "node fetch.mjs && node render.mjs"
+  },
+  "dependencies": {
+    "@fontsource/jetbrains-mono": "5.3.1",
+    "sharp": "0.35.6",
+    "simple-icons": "16.41.0",
+    "subset-font": "2.10.0"
+  }
+}

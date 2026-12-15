@@ -1,0 +1,127 @@
+// Draws every card twice (light and dark) into profile/cards/ and writes README.md.
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { makePalette, esc } from './lib/kit.mjs';
+import { buildAvatarGrid, encodeGrid, decodeGrid } from './lib/avatar.mjs';
+import { loadData, sampleData, allocateSquares } from './lib/data.mjs';
+import * as cards from './cards.mjs';
+
+const ROOT = path.dirname(fileURLToPath(import.meta.url));
+const REPO = path.resolve(ROOT, '..');
+const cfg = JSON.parse(await fs.readFile(path.join(ROOT, 'config.json'), 'utf8'));
+
+const fetched = await loadData(path.join(ROOT, 'data/github.json'));
+const usable = fetched && !fetched.sample && fetched.login?.toLowerCase() === cfg.username.toLowerCase();
+const data = usable ? fetched : sampleData();
+console.log(usable ? `Using fetched data for ${data.login}.` : 'No fetched data yet: using sample data.');
+
+const fill = (s) => s.replaceAll('{username}', cfg.username);
+const joined = data.createdAt ? data.createdAt.slice(0, 4) : null;
+let aboutSample = false;
+const aboutRows = cfg.about.map((row) => {
+  if (row.date.includes('{joined}') && !joined) aboutSample = true;
+  return { ...row, date: row.date.replace('{joined}', joined ?? '20XX') };
+});
+cfg.projects.forEach((proj) => (proj.url = fill(proj.url)));
+const links = Object.fromEntries(Object.entries(cfg.links).map(([k, v]) => [k, fill(v)]));
+
+// With the photo next to this script the grid is rebuilt from it (and saved). Without it, the saved grid is used.
+const photo = path.join(ROOT, cfg.avatar.file);
+const gridFile = path.join(ROOT, 'avatar-grid.json');
+const hasPhoto = await fs.access(photo).then(() => true, () => false);
+let avatar;
+if (hasPhoto) {
+  avatar = await buildAvatarGrid({ file: photo, crop: cfg.avatar.crop, removeBackground: cfg.avatar.removeBackground });
+  const rows = encodeGrid(avatar).map((row) => `    "${row}"`).join(',\n');
+  await fs.writeFile(gridFile, `{\n  "size": 40,\n  "rows": [\n${rows}\n  ]\n}\n`);
+} else {
+  avatar = decodeGrid(JSON.parse(await fs.readFile(gridFile, 'utf8')).rows);
+  console.log(`No ${cfg.avatar.file} found: using the saved avatar-grid.json.`);
+}
+
+const ctx = { cfg, data, avatar, aboutRows, aboutSample };
+
+const t = data.totals;
+const langItems = allocateSquares(data.languages);
+const list = [
+  { id: 'header', make: cards.header, alt: `${cfg.name}: ${cfg.role}, ${cfg.location}` },
+  { id: 'about', make: cards.about, alt: `Git log of my recent work: ${aboutRows.map((r) => r.message).join('; ')}` },
+  { id: 'stack', make: cards.stack, alt: `Tech stack: ${cfg.stack.slice(0, 16).map((s) => s.name).join(', ')}` },
+  {
+    id: 'stats',
+    make: cards.stats,
+    alt: `GitHub stats: ${t.commits} commits, ${t.pullRequests} pull requests, ${t.issues} issues, ${t.stars} stars, ${t.repos} repos${data.sample ? ' (sample data)' : ''}`,
+  },
+  {
+    id: 'languages',
+    make: cards.languages,
+    alt: `Top languages: ${langItems.map((l) => `${l.name} ${l.squares}%`).join(', ')}${data.sample ? ' (sample data)' : ''}`,
+  },
+  {
+    id: 'streak',
+    make: cards.streak,
+    alt: `Contribution graph for the past year: ${data.calendar.total} contributions${data.sample ? ' (sample data)' : ''}`,
+  },
+  { id: 'projects', make: cards.projectsHeading, alt: 'Projects' },
+  ...cfg.projects.map((proj, i) => ({
+    id: `project-${i + 1}`,
+    make: (c, p) => cards.projectCard(c, p, i),
+    alt: `${proj.name}: ${proj.description} Built with ${proj.language}.`,
+  })),
+  ...['instagram', 'github', 'linkedin', 'email'].map((kind) => ({
+    id: `link-${kind}`,
+    make: (c, p) => cards.linkButton(c, p, kind),
+    alt: { instagram: 'Instagram', github: 'GitHub', linkedin: 'LinkedIn', email: 'Email me' }[kind],
+  })),
+  { id: 'footer', make: cards.footer, alt: 'git push origin main: Everything up-to-date' },
+];
+
+const outDir = path.join(ROOT, 'cards');
+await fs.mkdir(outDir, { recursive: true });
+for (const f of await fs.readdir(outDir)) if (f.endsWith('.svg')) await fs.rm(path.join(outDir, f));
+
+let bytes = 0;
+for (const mode of ['light', 'dark']) {
+  const palette = makePalette(cfg.theme, mode);
+  for (const card of list) {
+    const svg = await card.make(ctx, palette).render(card.alt);
+    await fs.writeFile(path.join(outDir, `${card.id}-${mode}.svg`), svg);
+    bytes += svg.length;
+  }
+}
+console.log(`Wrote ${list.length * 2} cards (${Math.round(bytes / 1024)} KB).`);
+
+// README.md: <picture> switches between the light and dark card.
+const alt = Object.fromEntries(list.map((c) => [c.id, c.alt]));
+const pic = (id, width) =>
+  `<picture>\n    <source media="(prefers-color-scheme: dark)" srcset="profile/cards/${id}-dark.svg">\n    <img src="profile/cards/${id}-light.svg" width="${width}" alt="${esc(alt[id])}">\n  </picture>`;
+const row = (...parts) => `<p align="center">\n  ${parts.join('\n  ')}\n</p>`;
+const linked = (url, inner) => `<a href="${esc(url)}">${inner}</a>`;
+
+const readme = [
+  '<!-- Generated by profile/render.mjs. Edit profile/config.json instead. -->',
+  row(pic('header', '100%')),
+  row(pic('about', '100%')),
+  row(pic('stack', '100%')),
+  row(pic('stats', '49%'), pic('languages', '49%')),
+  row(pic('streak', '100%')),
+  row(pic('projects', '100%')),
+  row(
+    linked(cfg.projects[0].url, pic('project-1', '49%')),
+    linked(cfg.projects[1].url, pic('project-2', '49%')),
+  ),
+  row(
+    linked(cfg.projects[2].url, pic('project-3', '49%')),
+    linked(cfg.projects[3].url, pic('project-4', '49%')),
+  ),
+  row(
+    linked(links.instagram, pic('link-instagram', '23%')),
+    linked(links.github, pic('link-github', '23%')),
+    linked(links.linkedin, pic('link-linkedin', '23%')),
+    linked(links.email, pic('link-email', '23%')),
+  ),
+  row(pic('footer', '100%')),
+].join('\n\n');
+await fs.writeFile(path.join(REPO, 'README.md'), `${readme}\n`);
+console.log('Wrote README.md');
