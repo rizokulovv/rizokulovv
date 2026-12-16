@@ -24,7 +24,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg">
-    <img src="profile/cards/stats-light.svg" width="49%" alt="GitHub stats: 45 commits, 2 pull requests, 0 issues, 8 stars, 43 repos">
+    <img src="profile/cards/stats-light.svg" width="49%" alt="GitHub stats: 46 commits, 2 pull requests, 0 issues, 8 stars, 43 repos">
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg">
@@ -35,7 +35,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg">
-    <img src="profile/cards/streak-light.svg" width="100%" alt="Contribution graph for the past year: 90 contributions">
+    <img src="profile/cards/streak-light.svg" width="100%" alt="Contribution graph for the past year: 91 contributions">
   </picture>
 </p>
 
